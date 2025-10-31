@@ -1,0 +1,22 @@
+# Artefatos gerados
+output/
+uploads/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+
+# Dados locais
+data.xlsx
+data_model*.xlsx
+
+# Ambiente/editor
+.venv/
+.env
+.DS_Store
+
+# Opcional: comente se quiser versionar
+# certificado.pdf
+# test_carta_pdf_temp.docx
+# carta.base.pdf
+

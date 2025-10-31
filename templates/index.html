@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APMT - Gerador de Certificados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1f4e79 0%, #2c5aa0 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .upload-section {
+            border: 2px dashed #e0e0e0;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-section:hover {
+            border-color: #1f4e79;
+            background-color: #f8f9ff;
+        }
+
+        .upload-section.dragover {
+            border-color: #1f4e79;
+            background-color: #f0f4ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #1f4e79 0%, #2c5aa0 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 2em;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .upload-text h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #1f4e79 0%, #2c5aa0 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(31, 78, 121, 0.3);
+        }
+
+        .upload-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .info-section {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .info-section h3 {
+            color: #1f4e79;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .info-section p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .features {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .features li {
+            padding: 10px 0;
+            color: #666;
+            display: flex;
+            align-items: center;
+        }
+
+        .features li:before {
+            content: "✓";
+            color: #1f4e79;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .progress-title {
+            color: #1f4e79;
+            font-weight: 600;
+        }
+
+        .progress-percentage {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #1f4e79 0%, #2c5aa0 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .progress-details {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #1f4e79;
+        }
+
+        .progress-details p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .status-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .email-btn {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .email-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 123, 255, 0.3);
+        }
+
+        .email-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .individual-email-btn {
+            background: linear-gradient(135deg, #6f42c1 0%, #5a2d91 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .individual-email-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(111, 66, 193, 0.3);
+        }
+
+        .individual-email-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(220, 53, 69, 0.3);
+        }
+
+        .clear-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .container {
+                margin: 10px;
+            }
+
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 APMT</h1>
+            <p>Gerador de Certificados - Sistema Automatizado</p>
+        </div>
+
+        <div class="content">
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">
+                    <h3>Arraste e solte arquivos</h3>
+                    <p>ou clique para enviar arquivo Excel (.xlsx)</p>
+                    <p><small>Máximo: 10MB</small></p>
+                </div>
+                <input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls">
+                <button class="upload-btn" id="uploadBtn" onclick="document.getElementById('fileInput').click()">
+                    Selecionar arquivo Excel
+                </button>
+            </div>
+
+            <div class="info-section">
+                <h3>📋 Como funciona</h3>
+                <p>Faça upload do arquivo Excel com os dados dos participantes e gere automaticamente todos os certificados.</p>
+                
+                <ul class="features">
+                    <li>Suporte a arquivos .xlsx e .xls</li>
+                    <li>Geração automática em lote</li>
+                    <li>Download em arquivo ZIP</li>
+                    <li>Envio por email</li>
+                    <li>Envio de emails individuais</li>
+                    <li>Geração de cartas executivas</li>
+                    <li>Processamento em background</li>
+                    <li>Validação automática de dados</li>
+                </ul>
+
+                <div class="status-container" id="statusContainer" style="display: none;">
+                    <h4>📊 Status</h4>
+                    <p id="statusText">Verificando...</p>
+                    <div class="button-group">
+                        <button class="download-btn" id="downloadBtn" style="display: none;">
+                            📥 Baixar Certificados
+                        </button>
+                        <button class="email-btn" id="emailBtn" style="display: none;">
+                            📧 Enviar por Email
+                        </button>
+                        <button class="individual-email-btn" id="individualEmailBtn" style="display: none;">
+                            📬 Enviar Emails Individuais
+                        </button>
+                        <button class="clear-btn" id="clearBtn" style="display: none;">
+                            🗑️ Limpar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-header">
+                <h4 class="progress-title">⏳ Processando...</h4>
+                <span class="progress-percentage" id="progressPercentage">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="progress-text" id="progressText">Iniciando processamento...</p>
+            <div class="progress-details">
+                <p id="progressDetails">Aguardando início...</p>
+            </div>
+        </div>
+
+        <div id="alertContainer"></div>
+    </div>
+
+    <script>
+        const uploadSection = document.getElementById('uploadSection');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const progressPercentage = document.getElementById('progressPercentage');
+        const progressDetails = document.getElementById('progressDetails');
+        const statusContainer = document.getElementById('statusContainer');
+        const statusText = document.getElementById('statusText');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const emailBtn = document.getElementById('emailBtn');
+        const individualEmailBtn = document.getElementById('individualEmailBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        let progressInterval = null;
+
+        // Drag and drop functionality
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.classList.remove('dragover');
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            // Validate file type
+            if (!file.name.match(/\.(xlsx|xls)$/i)) {
+                showAlert('Tipo de arquivo não permitido. Use apenas arquivos Excel (.xlsx ou .xls)', 'error');
+                return;
+            }
+
+            // Validate file size (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                showAlert('Arquivo muito grande. Tamanho máximo: 10MB', 'error');
+                return;
+            }
+
+            uploadFile(file);
+        }
+
+        function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            showAlert('Enviando arquivo...', 'info');
+            showProgress();
+            disableUpload();
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    // Iniciar monitoramento de progresso em tempo real
+                    startProgressMonitoring();
+                } else {
+                    showAlert(data.message, 'error');
+                    hideProgress();
+                    enableUpload();
+                }
+            })
+            .catch(error => {
+                showAlert('Erro ao enviar arquivo: ' + error.message, 'error');
+                hideProgress();
+                enableUpload();
+            });
+        }
+
+        function startProgressMonitoring() {
+            // Limpar intervalo anterior se existir
+            if (progressInterval) {
+                clearInterval(progressInterval);
+            }
+
+            // Verificar progresso a cada 500ms
+            progressInterval = setInterval(() => {
+                fetch('/progress')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateProgressDisplay(data);
+                        
+                        // Se o processamento foi concluído, parar o monitoramento
+                        if (data.status === 'completed' || data.status === 'error') {
+                            clearInterval(progressInterval);
+                            progressInterval = null;
+                            setTimeout(() => {
+                                hideProgress();
+                                enableUpload();
+                                // Reabilitar botão de emails individuais
+                                individualEmailBtn.disabled = false;
+                                individualEmailBtn.textContent = '📬 Enviar Emails Individuais';
+                                checkStatus();
+                            }, 2000);
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao verificar progresso:', error);
+                });
+            }, 500);
+        }
+
+        function updateProgressDisplay(data) {
+            if (data.total_participants > 0) {
+                const percentage = data.percentage;
+                progressFill.style.width = percentage + '%';
+                progressPercentage.textContent = percentage + '%';
+                
+                if (data.status === 'processing') {
+                    if (data.message.includes('Enviando email') || data.message.includes('emails individuais')) {
+                        progressText.textContent = `📬 Enviando emails individuais...`;
+                    } else {
+                        progressText.textContent = `📝 Processando certificados...`;
+                    }
+                    progressDetails.innerHTML = `
+                        <p><strong>Progresso:</strong> ${data.processed_count} de ${data.total_participants}</p>
+                        <p><strong>Atual:</strong> ${data.current_participant}</p>
+                        <p><strong>Status:</strong> ${data.message}</p>
+                    `;
+                } else if (data.status === 'completed') {
+                    if (data.message.includes('emails enviados') || data.message.includes('Emails individuais')) {
+                        progressText.textContent = '📬 Envio de emails concluído!';
+                    } else {
+                        progressText.textContent = '📝 Processamento concluído!';
+                    }
+                    progressDetails.innerHTML = `
+                        <p><strong>✅ Concluído:</strong> ${data.processed_count} de ${data.total_participants}</p>
+                        <p><strong>Mensagem:</strong> ${data.message}</p>
+                    `;
+                } else if (data.status === 'error') {
+                    progressText.textContent = '❌ Erro no processamento';
+                    progressDetails.innerHTML = `
+                        <p><strong>Erro:</strong> ${data.message}</p>
+                    `;
+                }
+            }
+        }
+
+        function showProgress() {
+            progressContainer.style.display = 'block';
+            progressFill.style.width = '0%';
+            progressPercentage.textContent = '0%';
+            progressText.textContent = 'Iniciando processamento...';
+            progressDetails.textContent = 'Aguardando início...';
+        }
+
+        function hideProgress() {
+            progressContainer.style.display = 'none';
+        }
+
+        function disableUpload() {
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Processando...';
+        }
+
+        function enableUpload() {
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = 'Selecionar arquivo Excel';
+        }
+
+        function checkStatus() {
+            fetch('/status')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    statusContainer.style.display = 'block';
+                    if (data.has_certificates) {
+                        statusText.textContent = `${data.certificates_count} certificado(s) gerado(s) com sucesso!`;
+                        
+                        // Só mostrar botões se o processamento foi concluído
+                        if (data.can_download) {
+                            downloadBtn.style.display = 'inline-block';
+                            downloadBtn.disabled = false;
+                            emailBtn.style.display = 'inline-block';
+                            emailBtn.disabled = false;
+                            individualEmailBtn.style.display = 'inline-block';
+                            individualEmailBtn.disabled = false;
+                        } else {
+                            downloadBtn.style.display = 'inline-block';
+                            downloadBtn.disabled = true;
+                            downloadBtn.textContent = '⏳ Aguardando conclusão...';
+                            emailBtn.style.display = 'inline-block';
+                            emailBtn.disabled = true;
+                            emailBtn.textContent = '⏳ Aguardando conclusão...';
+                            individualEmailBtn.style.display = 'inline-block';
+                            individualEmailBtn.disabled = true;
+                            individualEmailBtn.textContent = '⏳ Aguardando conclusão...';
+                        }
+                        
+                        clearBtn.style.display = 'inline-block';
+                    } else {
+                        statusText.textContent = 'Nenhum certificado gerado ainda.';
+                        downloadBtn.style.display = 'none';
+                        emailBtn.style.display = 'none';
+                        individualEmailBtn.style.display = 'none';
+                        clearBtn.style.display = 'none';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Erro ao verificar status:', error);
+            });
+        }
+
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            
+            alertContainer.appendChild(alert);
+            alert.style.display = 'block';
+
+            setTimeout(() => {
+                alert.style.display = 'none';
+                alert.remove();
+            }, 5000);
+        }
+
+        // Download button
+        downloadBtn.addEventListener('click', () => {
+            if (!downloadBtn.disabled) {
+                window.location.href = '/download';
+            }
+        });
+
+        // Email button
+        emailBtn.addEventListener('click', () => {
+            if (!emailBtn.disabled) {
+                emailBtn.disabled = true;
+                emailBtn.textContent = '📧 Enviando...';
+                
+                fetch('/send-email', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert(data.message, 'success');
+                    } else {
+                        showAlert(data.message, 'error');
+                    }
+                    emailBtn.disabled = false;
+                    emailBtn.textContent = '📧 Enviar por Email';
+                })
+                .catch(error => {
+                    showAlert('Erro ao enviar email: ' + error.message, 'error');
+                    emailBtn.disabled = false;
+                    emailBtn.textContent = '📧 Enviar por Email';
+                });
+            }
+        });
+
+        // Individual Email button
+        individualEmailBtn.addEventListener('click', () => {
+            if (!individualEmailBtn.disabled) {
+                if (confirm('Tem certeza que deseja enviar emails individuais para todos os participantes? Isso pode levar alguns minutos.')) {
+                    individualEmailBtn.disabled = true;
+                    individualEmailBtn.textContent = '📬 Enviando...';
+                    
+                    // Mostrar barra de progresso
+                    showProgress();
+                    
+                    fetch('/send-individual-emails', {
+                        method: 'POST'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showAlert(data.message, 'success');
+                            // Iniciar monitoramento de progresso para envio de emails
+                            startProgressMonitoring();
+                        } else {
+                            showAlert(data.message, 'error');
+                            hideProgress();
+                            individualEmailBtn.disabled = false;
+                            individualEmailBtn.textContent = '📬 Enviar Emails Individuais';
+                        }
+                    })
+                    .catch(error => {
+                        showAlert('Erro ao enviar emails individuais: ' + error.message, 'error');
+                        hideProgress();
+                        individualEmailBtn.disabled = false;
+                        individualEmailBtn.textContent = '📬 Enviar Emails Individuais';
+                    });
+                }
+            }
+        });
+
+        // Clear button
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Tem certeza que deseja remover todos os certificados?')) {
+                fetch('/clear')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert(data.message, 'success');
+                        checkStatus();
+                    } else {
+                        showAlert(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    showAlert('Erro ao limpar certificados', 'error');
+                });
+            }
+        });
+
+        // Check status on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            checkStatus();
+        });
+    </script>
+</body>
+</html>
